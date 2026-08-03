@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GST 111 — DE ACADEMIA Mock Exam</title>
+<style>
+  :root{
+    --ink: #1c1a17;
+    --paper: #f7f3ea;
+    --card: #fffdf8;
+    --line: #ded4bd;
+    --clay: #a8461f;
+    --clay-deep: #7c320f;
+    --green: #3f5c3a;
+    --gold: #b8860b;
+    --muted: #7a7161;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(28,26,23,0.05) 1px, transparent 0);
+    background-size: 22px 22px;
+    color:var(--ink);
+    font-family: "Iowan Old Style","Palatino Linotype", Georgia, serif;
+    line-height:1.5;
+    padding: 0 0 80px 0;
+  }
+  header{
+    border-bottom: 3px solid var(--ink);
+    padding: 40px 24px 24px;
+    max-width: 780px;
+    margin: 0 auto;
+    text-align:center;
+  }
+  .eyebrow{
+    font-family: "Courier New", monospace;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--clay-deep);
+    font-weight: bold;
+  }
+  h1{
+    font-size: clamp(26px, 5vw, 40px);
+    margin: 10px 0 6px;
+    letter-spacing: -0.5px;
+  }
+  .subtitle{
+    color: var(--muted);
+    font-size: 15px;
+    font-style: italic;
+  }
+  .compiler{
+    margin-top: 14px;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  main{
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 24px 0;
+  }
+  #progress-bar-wrap{
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    padding: 12px 24px;
+    z-index: 10;
+    border-bottom: 1px solid var(--line);
+  }
+  #progress-bar-inner{
+    max-width: 780px;
+    margin: 0 auto;
+    display:flex;
+    align-items:center;
+    gap: 14px;
+    font-family: "Courier New", monospace;
+    font-size: 13px;
+  }
+  #progress-track{
+    flex:1;
+    height: 6px;
+    background: var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  #progress-fill{
+    height:100%;
+    width:0%;
+    background: var(--clay);
+    transition: width 0.25s ease;
+  }
+  .question-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--ink);
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .qnum{
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    color: var(--clay-deep);
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+  .qtext{
+    font-size: 18px;
+    margin: 6px 0 16px;
+    font-weight: 600;
+  }
+  .options{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .option{
+    display:flex;
+    align-items:flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .option:hover{
+    background: rgba(168,70,31,0.06);
+    border-color: var(--clay);
+  }
+  .option input{
+    margin-top: 3px;
+    accent-color: var(--clay);
+  }
+  .option.selected{
+    background: rgba(168,70,31,0.1);
+    border-color: var(--clay);
+  }
+  .option-letter{
+    font-family:"Courier New", monospace;
+    font-weight:bold;
+    color: var(--clay-deep);
+  }
+  .question-card.correct{ border-left-color: var(--green); }
+  .question-card.incorrect{ border-left-color: var(--clay); }
+  .option.correct-answer{
+    background: rgba(63,92,58,0.12);
+    border-color: var(--green);
+  }
+  .option.wrong-answer{
+    background: rgba(168,70,31,0.12);
+    border-color: var(--clay);
+  }
+  .review-tag{
+    font-family:"Courier New", monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: bold;
+    margin-left: 8px;
+  }
+  .review-tag.correct{ color: var(--green); }
+  .review-tag.incorrect{ color: var(--clay-deep); }
+
+  #submit-wrap{
+    text-align: center;
+    margin: 30px 0;
+  }
+  #submit-btn{
+    font-family: "Courier New", monospace;
+    font-size: 15px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: bold;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 16px 40px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  #submit-btn:hover{ background: var(--clay-deep); }
+  #submit-btn:active{ transform: scale(0.98); }
+  #submit-btn:disabled{
+    background: var(--muted);
+    cursor: not-allowed;
+  }
+  #unanswered-note{
+    font-family:"Courier New", monospace;
+    font-size: 12px;
+    color: var(--clay-deep);
+    margin-top: 10px;
+    min-height: 16px;
+  }
+
+  #score-panel{
+    display:none;
+    max-width: 780px;
+    margin: 0 auto 30px;
+    padding: 30px 24px;
+    background: var(--ink);
+    color: var(--paper);
+    text-align:center;
+    border: 1px solid var(--ink);
+  }
+  #score-panel .eyebrow2{
+    font-family:"Courier New", monospace;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--gold);
+  }
+  #score-big{
+    font-size: 60px;
+    font-weight: bold;
+    margin: 8px 0;
+    letter-spacing: -1px;
+  }
+  #score-sub{
+    font-size: 15px;
+    color: #cfc7b4;
+    font-style: italic;
+  }
+  #retake-btn{
+    margin-top: 18px;
+    font-family: "Courier New", monospace;
+    font-size: 13px;
+    letter-spacing: 1px;
+    background: transparent;
+    color: var(--paper);
+    border: 1px solid var(--paper);
+    padding: 10px 22px;
+    cursor: pointer;
+  }
+  #retake-btn:hover{ background: rgba(255,255,255,0.1); }
+
+  footer{
+    text-align:center;
+    font-family:"Courier New", monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 40px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">GST 111 — Mock Exam</div>
+  <h1>50 Questions</h1>
+  <div class="subtitle">DE ACADEMIA — answer all, then submit for your score</div>
+  <div class="compiler">Compiled by DE ACADEMIA</div>
+</header>
+
+<div id="progress-bar-wrap">
+  <div id="progress-bar-inner">
+    <span id="progress-label">0 / 50 answered</span>
+    <div id="progress-track"><div id="progress-fill"></div></div>
+  </div>
+</div>
+
+<main>
+  <form id="quiz-form"></form>
+
+  <div id="submit-wrap">
+    <button id="submit-btn" type="button">Submit Answers</button>
+    <div id="unanswered-note"></div>
+  </div>
+
+  <div id="score-panel">
+    <div class="eyebrow2">Your Result</div>
+    <div id="score-big">0 / 50</div>
+    <div id="score-sub">—</div>
+    <button id="retake-btn" type="button">Retake Quiz</button>
+  </div>
+</main>
+
+<footer>GST 111 mock exam · scored locally in your browser</footer>
+
+<script>
+const QUESTIONS = [
+{q:"The ruling party of Nigeria in 2021 is ______", o:["APC","PDP","LP","PDAPC"], a:0},
+{q:"______ defines National Anthem as a \u201csong that praises a particular country and that is officially accepted as the country's song\u201d.", o:["Merriam-Webster","Wikipedia","Encarta","Oxford"], a:0},
+{q:"The founder of the Hausa States is_____", o:["Tsoede","Oduduwa","Bayajidda","Edegi"], a:2},
+{q:"The most recent disease pandemic is\u2026.", o:["HIV/AIDS","COVID-19","Ebola virus","Lassa fever"], a:1},
+{q:"The motto of Delta State University is ______", o:["Character, Knowledge & Service","Character and Service","Knowledge, Service & Character","Knowledge, Character & Service"], a:3},
+{q:"The origin of the four P's of marketing has been traced to______", o:["Professor James Culliton","Philip Kotler","Professor C. Robbin","Professor S. Geld"], a:0},
+{q:"Some historians believe pre-Oduduwa settlements existed outside Ife.", o:["Agree","Disagree","Strongly agree","Strongly disagree"], a:2},
+{q:"A variant of mores whose violation is considered disgusting, repugnant and abominable is called ______", o:["Stigma","Folkways","Taboo","Morays"], a:2},
+{q:"Death is also ________ type of evil.", o:["Metaphysical evil","Pathological evil","Natural evil","Necessary evil"], a:3},
+{q:"______ is regarded as the inspector general who routinely reports to the Supreme God.", o:["Erhan","Ekwensu","Sopono","Esu"], a:3},
+{q:"_______ are viewed as emissaries, mediators and ambassadors of God.", o:["Defied ancestors","Spirits","gods","Divinities"], a:3},
+{q:"Rewards or punishment that encourage conformity is called _______", o:["Social control","Social Sanctions","Social Actions","Social interactions"], a:1},
+{q:"What is the total landmass area of Nigeria?", o:["927,396km\u00b2","930,760km\u00b2","923,700km\u00b2","932,700km\u00b2"], a:2},
+{q:"When was Crude oil first discovered in large quantity in Nigeria?", o:["1960","1961","1954","1956"], a:3},
+{q:"_____ is the being that controls iron, war and chase.", o:["Sango","Ogun","Orunmila","Sopono"], a:1},
+{q:"Nigeria lies between latitude _____ and longitude ______ meridian", o:["4N and 15N, 3E and 14E","6N and 16N, 3E and 15E","3N and 4N, 15E and 17E","4N and 14N, 3E and 15E"], a:3},
+{q:"The Littleton Constitution was promulgated in what year?", o:["1954","1951","1922","1946"], a:0},
+{q:"The zone where living organisms live and interact within the environment is known as\u2026.", o:["Biosphere","Lithosphere","Hydrosphere","Atmosphere"], a:0},
+{q:"The reservoir host of Lassa Fever disease is _____", o:["Monkeys","Aedes Mosquito","Protozoa","Mastomys natalensis"], a:3},
+{q:"______ comprises the water bodies, ocean, sea, rivers that are found on the Earth's surface.", o:["Lithosphere","Mesosphere","Hydrosphere","Biosphere"], a:2},
+{q:"_____ is a type of music composition usually for a full chorus with or without an orchestral accompaniment.", o:["Anthem","Song","Ensemble","National Anthem"], a:0},
+{q:"The height of a place above sea level in terms of lowlands and highlands is known as____", o:["Relief","Plateau","Altitude","Latitude"], a:0},
+{q:"_____ can be traceable to the efforts of Aina Onabolu.", o:["Modern Art Period","Modern Nigeria Sculpture","Traditional sculptures","Modern Nigeria painting"], a:3},
+{q:"National anthem arouses attendees with psychological attitude of ______", o:["Diversity","Patriotism","Oneness","Obligation"], a:2},
+{q:"The number of years of a Governor in office in Nigeria is ________", o:["2 years","3 years","4 years","8 years"], a:2},
+{q:"______ has been linked to providing customers access.", o:["Product","Place","Promotion","Price"], a:1},
+{q:"The deputy of Olodumare is called ______", o:["Orunmila","Babalawo","Oodua","Orisanla"], a:3},
+{q:"The first political party formed in Nigeria is \u2026..", o:["People's Democratic Party (PDP)","Action Group (AG)","All Progressives Congress (APC)","Nigeria National Democratic Party (NNDP)"], a:3},
+{q:"In what year did T.K.E Philips graduate from the school of music?", o:["1914","1871","1934","2001"], a:0},
+{q:"In what year did the University of Nigeria, Nsukka pioneered the establishment of Music department in Nigeria?", o:["1976","1960","1992","1974"], a:1},
+{q:"An undesirable trait or label used to deny a deviant full social acceptance or discredit his entire work is known as_____", o:["Social Sanctions","Stigma","Scolding","Taboo"], a:1},
+{q:"Individuals are in constant social interaction through what is known as _________", o:["Social Action","Social values","Social systems","Social interests"], a:0},
+{q:"All are examples of Natural evil except ______.", o:["Earthquakes","Tsunami","Tornado","Internet Fraud"], a:3},
+{q:"_____ are considered spirits of wandering children who entered the wombs of pregnant women and continue a cycle of being born and die again.", o:["Aziza spirits","Guardian spirits","Water spirits","Born-to-die spirits"], a:3},
+{q:"______ is a trickster diety, also referred to as Satan in the Bible.", o:["Ekwensu","Ogbanje","Esu","Erhan"], a:0},
+{q:"Product connotes _____", o:["Goods only","Materials","Goods and services","Quality and quantity"], a:2},
+{q:"When did the Modern period of art begin?", o:["Late 19th century","Early 20th century","Late 20th century","Early 21st century"], a:1},
+{q:"The Latin word \u201ctexere\u201d means\u2026.", o:["Fashion","To weave","Clothing","To design"], a:1},
+{q:"The most important zone to man is the ______", o:["Lithosphere","Hydrosphere","Biosphere","Atmosphere"], a:0},
+{q:"Which of these is not an example of Highlands in Nigeria?", o:["The Sokoto plains","The western highland","The North Central Plateau","The eastern and north-eastern highland"], a:0},
+{q:"The north central plateau covers ______ of the landmass of Nigeria.", o:["1/8","1/4","1/3","1/5"], a:3},
+{q:"The first outbreak of Ebola Virus disease occurred in what year?", o:["1989","1991","1976","2001"], a:2},
+{q:"An acute disease is said to be____", o:["Short, and painful","Long, but not painful","Short, but not painful","Long and painful"], a:0},
+{q:"All these are factors that determine the intensity and duration of Nigeria's climate change EXCEPT", o:["Latitude","Ocean Current","Air masses","Intertropical Discontinuity"], a:0},
+{q:"_____ is to the Nupe what Oduduwa is to the Yoruba", o:["Obatala","Tsoede","Erhan","Bayajidda"], a:1},
+{q:"Oil remains Nigeria major revenue earner accounting for over 90% of the nation's revenue", o:["Agree","Disagree","Strongly agree","Strongly disagree"], a:2},
+{q:"COVID-19 was first identified in _____", o:["Wuhan, China November 2019","Wuhan, China December 2019","Wuhan, China February 2020","Wuhan, China March 2020"], a:1},
+{q:"One of the following is not a distinctive feature of indigenous religions", o:["Presence of Sacred texts","Bio-region identity","Non-revealed religions","Lack of formal theologies"], a:0},
+{q:"Evil relating to diseases including their resultant effects is called _____", o:["Natural evil","Metaphysical evil","Pathological evil","Necessary evil"], a:2},
+{q:"_____ and _____ are recognized as the sons, daughters and messengers of Oghene.", o:["Erhan and Ewan","Erhan and Erdan","Erhan and Esu","Erhan and Edjo"], a:3},
+];
+
+const LETTERS = ["A","B","C","D"];
+const form = document.getElementById("quiz-form");
+const answers = new Array(QUESTIONS.length).fill(null);
+let submitted = false;
+
+function render(){
+  const frag = document.createDocumentFragment();
+  QUESTIONS.forEach((item, qi) => {
+    const card = document.createElement("div");
+    card.className = "question-card";
+    card.id = "card-" + qi;
+
+    const num = document.createElement("div");
+    num.className = "qnum";
+    num.textContent = "QUESTION " + (qi+1) + " / " + QUESTIONS.length;
+    card.appendChild(num);
+
+    const qtext = document.createElement("div");
+    qtext.className = "qtext";
+    qtext.textContent = item.q;
+    card.appendChild(qtext);
+
+    const opts = document.createElement("div");
+    opts.className = "options";
+
+    item.o.forEach((optText, oi) => {
+      const label = document.createElement("label");
+      label.className = "option";
+      label.id = "opt-" + qi + "-" + oi;
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "q" + qi;
+      input.value = oi;
+      input.addEventListener("change", () => {
+        answers[qi] = oi;
+        Array.from(opts.children).forEach(el => el.classList.remove("selected"));
+        label.classList.add("selected");
+        updateProgress();
+      });
+
+      const letter = document.createElement("span");
+      letter.className = "option-letter";
+      letter.textContent = LETTERS[oi] + ".";
+
+      const txt = document.createElement("span");
+      txt.textContent = optText;
+
+      label.appendChild(input);
+      label.appendChild(letter);
+      label.appendChild(txt);
+      opts.appendChild(label);
+    });
+
+    card.appendChild(opts);
+    frag.appendChild(card);
+  });
+  form.appendChild(frag);
+}
+
+function updateProgress(){
+  const answeredCount = answers.filter(a => a !== null).length;
+  document.getElementById("progress-label").textContent = answeredCount + " / " + QUESTIONS.length + " answered";
+  document.getElementById("progress-fill").style.width = (answeredCount / QUESTIONS.length * 100) + "%";
+}
+
+function scrollToFirstUnanswered(){
+  const idx = answers.findIndex(a => a === null);
+  if (idx !== -1){
+    document.getElementById("card-" + idx).scrollIntoView({behavior:"smooth", block:"center"});
+  }
+}
+
+document.getElementById("submit-btn").addEventListener("click", () => {
+  if (submitted) return;
+  const unansweredCount = answers.filter(a => a === null).length;
+  if (unansweredCount > 0){
+    document.getElementById("unanswered-note").textContent =
+      unansweredCount + " question" + (unansweredCount>1?"s":"") + " still unanswered — please complete all before submitting.";
+    scrollToFirstUnanswered();
+    return;
+  }
+  document.getElementById("unanswered-note").textContent = "";
+  gradeQuiz();
+});
+
+function gradeQuiz(){
+  submitted = true;
+  let score = 0;
+
+  QUESTIONS.forEach((item, qi) => {
+    const card = document.getElementById("card-" + qi);
+    const userAnswer = answers[qi];
+    const isCorrect = userAnswer === item.a;
+    if (isCorrect) score++;
+
+    card.classList.add(isCorrect ? "correct" : "incorrect");
+
+    card.querySelectorAll("input").forEach(inp => inp.disabled = true);
+
+    const correctOpt = document.getElementById("opt-" + qi + "-" + item.a);
+    correctOpt.classList.add("correct-answer");
+    if (!isCorrect){
+      const wrongOpt = document.getElementById("opt-" + qi + "-" + userAnswer);
+      wrongOpt.classList.add("wrong-answer");
+    }
+
+    const tag = document.createElement("span");
+    tag.className = "review-tag " + (isCorrect ? "correct" : "incorrect");
+    tag.textContent = isCorrect ? "Correct" : "Incorrect";
+    card.querySelector(".qnum").appendChild(tag);
+  });
+
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById("score-big").textContent = score + " / " + QUESTIONS.length;
+  let remark;
+  if (pct >= 80) remark = "Excellent — you're exam ready.";
+  else if (pct >= 60) remark = "Good grasp — review the missed ones below.";
+  else if (pct >= 40) remark = "Fair — a bit more revision will help.";
+  else remark = "Keep studying — go through the material again.";
+  document.getElementById("score-sub").textContent = pct + "% — " + remark;
+
+  document.getElementById("score-panel").style.display = "block";
+  document.getElementById("submit-btn").disabled = true;
+  document.getElementById("submit-btn").textContent = "Submitted";
+  document.getElementById("score-panel").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+document.getElementById("retake-btn").addEventListener("click", () => {
+  location.reload();
+});
+
+render();
+updateProgress();
+</script>
+
+</body>
+</html>
